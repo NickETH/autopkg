@@ -63,12 +63,15 @@ def is_linux() -> bool:
 def is_path_under(path, base) -> bool:
     """Return True if path resolves to base or a child of base."""
     try:
-        real_path = os.path.realpath(os.path.expanduser(path))
-        real_base = os.path.realpath(os.path.expanduser(base))
+        #real_path = os.path.realpath(os.path.expanduser(path))
+        #real_base = os.path.realpath(os.path.expanduser(base))
+        # normpath strips trailing separators: on Windows, realpath() of a
+        # container bind-mount root returns e.g. 'C:\\AutoPkg\\Cache\\'.
+        real_path = os.path.normpath(os.path.realpath(os.path.expanduser(path)))
+        real_base = os.path.normpath(os.path.realpath(os.path.expanduser(base)))
         return os.path.commonpath([real_base, real_path]) == real_base
     except (TypeError, ValueError):
         return False
-
 
 def _normalize_dirs(dirs) -> list[str]:
     """Return a list of real, expanded paths from ``dirs``."""
